@@ -1,0 +1,15 @@
+{
+  "name": "labsiteshell",
+  "version": "1.0.0",
+  "main": "index.html",
+  "window": {
+    "toolbar": false,
+	"title": "lab site core"
+  },
+  "scripts": {
+    "start": "nw"
+  },
+  "devDependencies": {
+    "nw": "^0.12.1"
+  }
+}

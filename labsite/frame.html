@@ -1,0 +1,15 @@
+<br / ><!-- to be able to close window by alt + = admin should click on the very top -->
+<script>
+var gui = require("nw.gui");
+var curWindow = gui.Window.get();
+
+document.write('<iframe src="' + curWindow.url + '" style="border: 0; width: 100%; height: 100%"></iframe>');
+
+document.addEventListener("keydown", function(event) {
+    if (event.keyCode === 187) { // alt + =
+		curWindow.close(true);
+	}
+}, false);
+</script>
+
+

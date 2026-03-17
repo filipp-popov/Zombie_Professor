@@ -1,0 +1,16 @@
+# Ignore Visual Studio temporary files
+vs/
+# Ignore Visual Studio files
+.vscode/
+vscode/
+
+WindowsPowerShell/
+My Videos/
+desktop.ini
+My Pictures/
+My Music/
+AutoHotkey/
+videoserver/node_modules/
+videoserver/videos/
+labsite/node_modules/
+labsite/codec/

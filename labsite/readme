@@ -1,0 +1,2 @@
+to make video work replace labsiteshell\node_modules\nw\nwjs\ffmpegsumo.dll file with the one included in coded folder (in zip file)
+if it does not help - download latest coded available for chromium version used by nwjs
