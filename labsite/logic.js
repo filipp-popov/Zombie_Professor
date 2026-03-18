@@ -1,8 +1,15 @@
 var gui = require("nw.gui");
 var curWindow = gui.Window.get();
+var http = require("http");
+
+var desktopServerHost = "192.168.178.9";
+var desktopServerPort = 5678;
+var serverCheckPath = "/config.json";
+var retryDelayMs = 3000;
+var kioskWindows = [];
+var serverReady = false;
 
 var setupWindow = function (screen, url) {
-
 	var win = gui.Window.open('frame.html', {
 			position : 'center',
 			width : screen.bounds.width,
@@ -16,22 +23,74 @@ var setupWindow = function (screen, url) {
 	});
 
 	win.url = url;
-
 	win.enterKioskMode();
+	kioskWindows.push(win);
 
 };
 
+function checkDesktopServer(callback) {
+	var done = false;
+	var request = http.get({
+		host: desktopServerHost,
+		port: desktopServerPort,
+		path: serverCheckPath,
+		timeout: 2000
+	}, function (response) {
+		response.resume();
+		if (!done) {
+			done = true;
+			callback(response.statusCode >= 200 && response.statusCode < 500);
+		}
+	});
+
+	request.on('timeout', function () {
+		request.destroy();
+		if (!done) {
+			done = true;
+			callback(false);
+		}
+	});
+
+	request.on('error', function () {
+		if (!done) {
+			done = true;
+			callback(false);
+		}
+	});
+}
+
+function loadKioskWindows() {
+	if (kioskWindows.length) {
+		return;
+	}
+
+	setupWindow(screens[0], "http://" + desktopServerHost + ":" + desktopServerPort + "/milligan/labsite/#/main?supressVideos=true");
+	setupWindow(screens[1], "http://" + desktopServerHost + ":" + desktopServerPort + "/milligan/labsite/#/empty?redir=cameras");
+}
+
+function waitForDesktopServer() {
+	checkDesktopServer(function (isReady) {
+		var statusNode = document.getElementById("status");
+		if (statusNode) {
+			statusNode.innerHTML = isReady
+				? "Desktop server online"
+				: "Waiting for desktop server...";
+		}
+
+		if (isReady) {
+			serverReady = true;
+			loadKioskWindows();
+			return;
+		}
+
+		serverReady = false;
+		setTimeout(waitForDesktopServer, retryDelayMs);
+	});
+}
+
 window.onload = function () {
 	document.getElementById("screen_info").innerHTML = string;
-
-	var screens = gui.Screen.screens;
-
-	var mainWin = gui.Window.get();
-
-	var screen = screens[i];
-
-	setupWindow(screens[0], "http://192.168.178.9:5678/milligan/labsite/#/main?supressVideos=true");
-	setupWindow(screens[1], "http://192.168.178.9:5678/milligan/labsite/#/empty?redir=cameras");
+	waitForDesktopServer();
 };
 
 function ScreenToString(screen) {
